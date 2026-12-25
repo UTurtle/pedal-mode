@@ -1,44 +1,42 @@
 import React, { useMemo, useState } from 'react';
+import { ActionManual } from './components/ActionManual';
+import { ActionPivot } from './components/ActionPivot';
 import { ExperimentA } from './components/ExperimentA';
 import { ExperimentB } from './components/ExperimentB';
 import { ExperimentC } from './components/ExperimentC';
+import { GuessSelfSlide } from './components/GuessSelfSlide';
 import { OpeningSlide } from './components/OpeningSlide';
 import { ResultCard } from './components/ResultCard';
 import { RevealGapSlide, RevealPlaneSlide } from './components/RevealSlides';
-import { ScenarioCard } from './components/ScenarioCard';
-import { ChoiceOption, SCENARIO_SLIDES } from './data/slides';
 import {
+  ActionManualResult,
+  ActionPivotResult,
   AssessmentInput,
   evaluateAssessment,
   ExperimentAResult,
   ExperimentBResult,
   ExperimentCResult,
+  SelfGuess,
 } from './engine/scoring';
 import { sound } from './utils/sound';
 
-const TOTAL_SLIDES = 15;
+const TOTAL_SLIDES = 10;
 
 export const App: React.FC = () => {
   const [slideIndex, setSlideIndex] = useState<number>(1);
   const [muted, setMuted] = useState<boolean>(false);
-  const [answers, setAnswers] = useState<Record<string, ChoiceOption['id']>>({});
+
+  const [manual, setManual] = useState<ActionManualResult | null>(null);
   const [expA, setExpA] = useState<ExperimentAResult | null>(null);
   const [expB, setExpB] = useState<ExperimentBResult | null>(null);
+  const [pivot, setPivot] = useState<ActionPivotResult | null>(null);
   const [expC, setExpC] = useState<ExperimentCResult | null>(null);
-
-  const scenarioBySlide = useMemo(() => {
-    const map = new Map<number, (typeof SCENARIO_SLIDES)[number]>();
-    for (const s of SCENARIO_SLIDES) {
-      map.set(s.slideNumber, s);
-    }
-    return map;
-  }, []);
+  const [selfGuess, setSelfGuess] = useState<SelfGuess | null>(null);
 
   const assessmentInput: AssessmentInput | null = useMemo(() => {
-    if (!expA || !expB || !expC) return null;
-    if (Object.keys(answers).length < SCENARIO_SLIDES.length) return null;
-    return { scenarioAnswers: answers, expA, expB, expC };
-  }, [answers, expA, expB, expC]);
+    if (!manual || !expA || !expB || !pivot || !expC || !selfGuess) return null;
+    return { manual, expA, expB, pivot, expC, selfGuess };
+  }, [manual, expA, expB, pivot, expC, selfGuess]);
 
   const assessmentResult = useMemo(() => {
     if (!assessmentInput) return null;
@@ -53,20 +51,14 @@ export const App: React.FC = () => {
   };
 
   const handleRestart = () => {
-    setAnswers({});
+    setManual(null);
     setExpA(null);
     setExpB(null);
+    setPivot(null);
     setExpC(null);
+    setSelfGuess(null);
     setSlideIndex(1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const canGoBack = slideIndex > 1 && slideIndex <= 12;
-
-  const handleBack = () => {
-    if (!canGoBack) return;
-    sound.click();
-    setSlideIndex((prev) => Math.max(1, prev - 1));
   };
 
   const progressPct = ((slideIndex - 1) / (TOTAL_SLIDES - 1)) * 100;
@@ -76,16 +68,25 @@ export const App: React.FC = () => {
       return <OpeningSlide onStart={() => setSlideIndex(2)} />;
     }
 
-    const scenario = scenarioBySlide.get(slideIndex);
-    if (scenario) {
+    if (slideIndex === 2) {
       return (
-        <ScenarioCard
-          key={scenario.id}
-          slide={scenario}
-          selectedOption={answers[scenario.id]}
-          onSelect={(optId) => {
-            setAnswers((prev) => ({ ...prev, [scenario.id]: optId }));
-            setSlideIndex((prev) => prev + 1);
+        <ActionManual
+          key="act-manual"
+          onComplete={(res) => {
+            setManual(res);
+            setSlideIndex(3);
+          }}
+        />
+      );
+    }
+
+    if (slideIndex === 3) {
+      return (
+        <ExperimentA
+          key="exp-a"
+          onComplete={(res) => {
+            setExpA(res);
+            setSlideIndex(4);
           }}
         />
       );
@@ -93,57 +94,69 @@ export const App: React.FC = () => {
 
     if (slideIndex === 4) {
       return (
-        <ExperimentA
-          key="exp-a"
+        <ExperimentB
+          key="exp-b"
           onComplete={(res) => {
-            setExpA(res);
+            setExpB(res);
             setSlideIndex(5);
           }}
         />
       );
     }
 
-    if (slideIndex === 7) {
+    if (slideIndex === 5) {
       return (
-        <ExperimentB
-          key="exp-b"
+        <ActionPivot
+          key="act-pivot"
           onComplete={(res) => {
-            setExpB(res);
-            setSlideIndex(8);
+            setPivot(res);
+            setSlideIndex(6);
           }}
         />
       );
     }
 
-    if (slideIndex === 11 && expA) {
+    if (slideIndex === 6 && expA) {
       return (
         <ExperimentC
           key="exp-c"
           expA={expA}
           onComplete={(res) => {
             setExpC(res);
-            setSlideIndex(12);
+            setSlideIndex(7);
           }}
         />
       );
     }
 
-    if (slideIndex === 13) {
-      return <RevealPlaneSlide key="reveal-1" onNext={() => setSlideIndex(14)} />;
+    if (slideIndex === 7) {
+      return <RevealPlaneSlide key="reveal-1" onNext={() => setSlideIndex(8)} />;
     }
 
-    if (slideIndex === 14 && assessmentResult && assessmentInput) {
+    if (slideIndex === 8) {
+      return (
+        <GuessSelfSlide
+          key="guess-self"
+          onComplete={(g) => {
+            setSelfGuess(g);
+            setSlideIndex(9);
+          }}
+        />
+      );
+    }
+
+    if (slideIndex === 9 && assessmentResult && assessmentInput) {
       return (
         <RevealGapSlide
           key="reveal-2"
           result={assessmentResult}
           input={assessmentInput}
-          onNext={() => setSlideIndex(15)}
+          onNext={() => setSlideIndex(10)}
         />
       );
     }
 
-    if (slideIndex === 15 && assessmentResult && assessmentInput) {
+    if (slideIndex === 10 && assessmentResult && assessmentInput) {
       return (
         <ResultCard
           key="result"
@@ -162,13 +175,7 @@ export const App: React.FC = () => {
       <header className="top-bar">
         <div className="top-bar-inner">
           <div className="top-left">
-            {canGoBack ? (
-              <button type="button" className="icon-btn" onClick={handleBack} aria-label="이전 슬라이드">
-                ← 이전
-              </button>
-            ) : (
-              <span className="brand-mark">PEDAL MODE</span>
-            )}
+            <span className="brand-mark">PEDAL MODE</span>
           </div>
 
           <div className="slide-counter" aria-live="polite">

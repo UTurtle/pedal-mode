@@ -8,7 +8,7 @@ type OpeningSlideProps = {
 export const OpeningSlide: React.FC<OpeningSlideProps> = ({ onStart }) => {
   return (
     <div className="slide-body opening-slide">
-      <div className="eyebrow">KRUGLANSKI ET AL. (2000) · 조절 모드 이론 2분 체험</div>
+      <div className="eyebrow">KRUGLANSKI ET AL. (2000) · 무설문 행동 실측 테스트</div>
 
       <div className="pedal-hero" aria-hidden="true">
         <div className="pedal-unit pedal-accel">
@@ -29,23 +29,25 @@ export const OpeningSlide: React.FC<OpeningSlideProps> = ({ onStart }) => {
       </div>
 
       <h1 className="hero-title">
-        머릿속에는
+        설문지는 없습니다.
         <br />
-        두 개의 페달이 있다.
+        손동작 5번만 봅니다.
       </h1>
 
       <p className="hero-subtitle">
-        우리는 흔히 사람을 ‘실행형’과 ‘신중형’으로 나눕니다.
+        A/B/C/D 문항을 고르는 대신 5개의 짧은 장면을 직접 조작해 보세요.
         <br />
-        하지만 심리학 연구는 이 둘이 반대가 아니라 <strong>서로 독립된 두 엔진</strong>이라고 말합니다.
+        <strong>당신의 손이 움직인 기록</strong>으로 추진(엑셀)과 평가(브레이크) 좌표를 찍어 드립니다.
       </p>
 
       <div className="meta-strip">
-        <span>15장 슬라이드</span>
+        <span>설문 0문항</span>
         <span>·</span>
-        <span>약 2분</span>
+        <span>행동 5장</span>
         <span>·</span>
-        <span>100% 브라우저 로컬 계산</span>
+        <span>약 90초</span>
+        <span>·</span>
+        <span>100% 브라우저 로컬</span>
       </div>
 
       <button
@@ -56,14 +58,14 @@ export const OpeningSlide: React.FC<OpeningSlideProps> = ({ onStart }) => {
           onStart();
         }}
       >
-        테스트 시작하기
+        바로 시작하기
         <span className="btn-arrow" aria-hidden="true">
           →
         </span>
       </button>
 
       <p className="footnote">
-        * 선택지 응답 8장과 짧은 행동 실험 3장을 합산합니다. 별도 로그인이나 서버 전송은 없습니다.
+        * Kruglanski(2000) · Pierro(2008, 2011) 조절 모드 이론 기반 90초 체험. 서버 전송·로그인 없음.
       </p>
     </div>
   );

@@ -100,7 +100,7 @@ export const ExperimentB: React.FC<ExperimentBProps> = ({ onComplete }) => {
   return (
     <div className="slide-body exp-slide">
       <div className="slide-tag-row">
-        <span className="act-pill is-exp">실험 B · 출하 타이밍</span>
+        <span className="act-pill is-exp">장면 03 · 출하 타이밍</span>
         <span className="tag-mono">남은 시간 {remainingSec.toFixed(1)}s</span>
       </div>
 

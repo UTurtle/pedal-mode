@@ -38,7 +38,7 @@ export const ExperimentC: React.FC<ExperimentCProps> = ({ expA, onComplete }) =>
   return (
     <div className="slide-body exp-slide">
       <div className="slide-tag-row">
-        <span className="act-pill is-exp">실험 C · 지나간 선택</span>
+        <span className="act-pill is-exp">장면 05 · 지나간 선택</span>
         <span className="tag-mono">PIERRO ET AL. (2008)</span>
       </div>
 
@@ -92,7 +92,7 @@ export const ExperimentC: React.FC<ExperimentCProps> = ({ expA, onComplete }) =>
           </button>
           <button type="button" className="btn-secondary-card is-accent" onClick={handleSkip}>
             <span className="binary-label">안 보고 넘어간다</span>
-            <span className="binary-sub">이미 끝난 선택, 바로 마지막 문항으로</span>
+            <span className="binary-sub">이미 끝난 선택, 바로 원리 해석으로</span>
           </button>
         </div>
       )}

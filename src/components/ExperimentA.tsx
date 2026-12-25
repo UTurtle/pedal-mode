@@ -53,7 +53,7 @@ export const ExperimentA: React.FC<ExperimentAProps> = ({ onComplete }) => {
   return (
     <div className="slide-body exp-slide">
       <div className="slide-tag-row">
-        <span className="act-pill is-exp">실험 A · 탐색과 결정</span>
+        <span className="act-pill is-exp">장면 02 · 탐색과 결정</span>
         <span className="tag-mono">열어본 카드 {opened.length} / 12</span>
       </div>
 

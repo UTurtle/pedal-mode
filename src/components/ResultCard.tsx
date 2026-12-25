@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ACADEMIC_REFERENCES } from '../data/slides';
 import { AssessmentInput, AssessmentResult } from '../engine/scoring';
-import { renderShareCardPng } from '../utils/exportCard';
+import { formatPivotSummary, renderShareCardPng } from '../utils/exportCard';
 import { sound } from '../utils/sound';
 
 type ResultCardProps = {
@@ -32,11 +32,11 @@ export const ResultCard: React.FC<ResultCardProps> = ({ result, input, onRestart
   const handleCopyText = async () => {
     sound.click();
     const summary = [
-      `[엑셀과 브레이크 · 자기조절 모드 결과]`,
-      `유형: ${result.archetype.name}${result.hasMismatchBadge ? ' (언행불일치 주의)' : ''}`,
+      `[엑셀과 브레이크 · 무설문 자기조절 모드 결과]`,
+      `유형: ${result.archetype.name}${result.hasMismatchBadge ? ` (예상과 반전 · 간극 ${result.gapScore}점)` : ''}`,
       `추진(L) ${result.lFinal}점 · 평가(A) ${result.aFinal}점 · 미련지수 ${result.counterfactualScore}점`,
-      `행동 영수증: 카드 ${input.expA.openedCount}/12장 열람 · 완성도 ${input.expB.quality.toFixed(1)}% 출하 · 지나간 선택 ${input.expC.peeked ? '확인함' : '안 봄'}`,
-      `근거: Kruglanski et al. (2000) 조절 모드 이론`,
+      `행동 영수증: 설명서 ${input.manual.pagesRead}/3장 · 카드 ${input.expA.openedCount}/12장 · 출하 ${input.expB.quality.toFixed(1)}% · ${formatPivotSummary(input)} · 지나간 선택 ${input.expC.peeked ? '확인함' : '안 봄'}`,
+      `https://uturtle.github.io/pedal-mode/`,
     ].join('\n');
 
     try {
@@ -57,14 +57,13 @@ export const ResultCard: React.FC<ResultCardProps> = ({ result, input, onRestart
           <div className="result-code-row">
             <span className="tag-mono">{result.archetype.code}</span>
             {result.hasMismatchBadge && (
-              <span className="mismatch-pill">언행불일치 주의 · 간극 {result.gapScore}점</span>
+              <span className="mismatch-pill">예상과 반전 · 간극 {result.gapScore}점</span>
             )}
           </div>
           <h2 className="result-title">{result.archetype.name}</h2>
           <p className="result-subtitle">{result.archetype.subtitle}</p>
         </div>
 
-        {/* Mini 2D Map + Core Stats */}
         <div className="result-visual-grid">
           <div className="mini-map-box">
             <svg viewBox="0 0 260 200" className="mini-map-svg" aria-label="최종 2차원 조절 모드 좌표">
@@ -79,24 +78,23 @@ export const ResultCard: React.FC<ResultCardProps> = ({ result, input, onRestart
                 평가 {result.aFinal} →
               </text>
 
-              {/* Choice & Behavior faint dots */}
-              <circle
-                cx={toX(result.aChoice)}
-                cy={toY(result.lChoice)}
-                r="4"
-                fill="#FFFFFF"
-                stroke="#26547C"
-                strokeWidth="1.6"
-              />
-              <circle
-                cx={toX(result.aBeh)}
-                cy={toY(result.lBeh)}
-                r="4"
-                fill="#FFFFFF"
+              <line
+                x1={toX(result.guessedA)}
+                y1={toY(result.guessedL)}
+                x2={toX(result.aFinal)}
+                y2={toY(result.lFinal)}
                 stroke="#C98A1C"
                 strokeWidth="1.6"
+                strokeDasharray="3 3"
               />
-              {/* Final dot */}
+              <circle
+                cx={toX(result.guessedA)}
+                cy={toY(result.guessedL)}
+                r="4.2"
+                fill="#FFFFFF"
+                stroke="#26547C"
+                strokeWidth="1.8"
+              />
               <circle
                 cx={toX(result.aFinal)}
                 cy={toY(result.lFinal)}
@@ -153,32 +151,40 @@ export const ResultCard: React.FC<ResultCardProps> = ({ result, input, onRestart
           </div>
         </div>
 
-        {/* Receipt Strip */}
         <div className="receipt-box">
-          <div className="receipt-title">BEHAVIOR EVIDENCE RECEIPT · 행동 증거 영수증</div>
+          <div className="receipt-title">BEHAVIOR EVIDENCE RECEIPT · 5대 손동작 영수증</div>
           <ul className="receipt-list">
             <li>
-              <span>01. 블라인드 카드 열람</span>
+              <span>01. 규칙 설명서 확인</span>
+              <strong>
+                {input.manual.pagesRead} / 3장 ({(input.manual.elapsedMs / 1000).toFixed(1)}초)
+              </strong>
+            </li>
+            <li>
+              <span>02. 블라인드 카드 열람</span>
               <strong>
                 {input.expA.openedCount} / 12장 ({input.expA.pickedScore}점 확정 ·{' '}
                 {(input.expA.elapsedMs / 1000).toFixed(1)}초)
               </strong>
             </li>
             <li>
-              <span>02. 품질 홀드 출하점</span>
+              <span>03. 품질 홀드 출하점</span>
               <strong>
                 {input.expB.quality.toFixed(1)}% ({(input.expB.holdMs / 1000).toFixed(1)}초
                 {input.expB.timedOut ? ' · 시간종료' : ''})
               </strong>
             </li>
             <li>
-              <span>03. 지나간 선택 확인</span>
+              <span>04. 효율 급락 작업 대응</span>
+              <strong>{formatPivotSummary(input)}</strong>
+            </li>
+            <li>
+              <span>05. 지나간 선택 확인</span>
               <strong>{input.expC.peeked ? '결국 열어봄 (미련 탐색)' : '안 보고 바로 전환'}</strong>
             </li>
           </ul>
         </div>
 
-        {/* Description & Prescription */}
         <div className="analysis-blocks">
           <div className="analysis-block">
             <h3>성향 요약</h3>
@@ -194,7 +200,6 @@ export const ResultCard: React.FC<ResultCardProps> = ({ result, input, onRestart
           </div>
         </div>
 
-        {/* Share & Utility Buttons */}
         <div className="share-actions">
           <button type="button" className="btn-primary" onClick={() => handleDownload('story')}>
             스토리 카드 저장 (9:16 PNG)
@@ -210,7 +215,6 @@ export const ResultCard: React.FC<ResultCardProps> = ({ result, input, onRestart
           {downloadNote && <p className="toast-inline">{downloadNote}</p>}
         </div>
 
-        {/* Science Accordion */}
         <div className="science-drawer">
           <button
             type="button"
@@ -221,26 +225,30 @@ export const ResultCard: React.FC<ResultCardProps> = ({ result, input, onRestart
               setShowScience((prev) => !prev);
             }}
           >
-            <span>논문 출처 &amp; 채점 공식 보기</span>
+            <span>논문 출처 &amp; 행동 채점 공식 보기</span>
             <span>{showScience ? '−' : '+'}</span>
           </button>
 
           {showScience && (
             <div className="science-content">
               <p className="science-disclaimer">
-                본 테스트는 원논문 RMQ(30문항 리커트 척도)의 2축 이론 구조를 2분 체험용 시나리오
-                8장과 행동 실험 3장으로 각색한 버전이며, 의학적·임상적 진단을 대체하지 않습니다.
+                본 테스트는 Kruglanski et al. (2000) 조절 모드 이론의 2축 직교 구조를 설문 없이 5개
+                미니 행동 과제로 각색한 체험판이며, 의학적·임상적 진단을 대체하지 않습니다. 8번
+                슬라이드에서 찍은 예상 위치는 최종 점수에 영향을 주지 않고 간극 비교에만 사용됩니다.
               </p>
               <div className="formula-box">
-                <div>최종 점수 = 0.70 × 선택지 정규화 + 0.30 × 행동 실험 점수</div>
                 <div>
-                  선택지(말): L {result.lChoice} · A {result.aChoice} / 행동(손): L {result.lBeh} · A{' '}
-                  {result.aBeh}
+                  설명서(L {result.breakdown.lManual} / A {result.breakdown.aManual}) · 카드(L{' '}
+                  {result.breakdown.lCard} / A {result.breakdown.aCard})
                 </div>
                 <div>
-                  행동 세부: 카드(A {result.breakdown.aCard} / L {result.breakdown.lCard}) · 홀드(A{' '}
-                  {result.breakdown.aHold} / L {result.breakdown.lHold}) · 미련(A{' '}
-                  {result.breakdown.aCf} / L {result.breakdown.lCf})
+                  홀드(L {result.breakdown.lHold} / A {result.breakdown.aHold}) · 전환(L{' '}
+                  {result.breakdown.lPivot} / A {result.breakdown.aPivot}) · 미련(L{' '}
+                  {result.breakdown.lCf} / A {result.breakdown.aCf})
+                </div>
+                <div>
+                  최종 행동 좌표: 추진 {result.lFinal} · 평가 {result.aFinal} (예상: L{' '}
+                  {result.guessedL} · A {result.guessedA})
                 </div>
               </div>
               <ol className="ref-list">

@@ -41,6 +41,17 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
+export function formatPivotSummary(input: AssessmentInput): string {
+  const sec = (input.pivot.elapsedMs / 1000).toFixed(1);
+  if (input.pivot.switched) {
+    return `${sec}초 만에 작업 B로 전환 (${input.pivot.fixClicks}회 시도)`;
+  }
+  if (input.pivot.timedOut) {
+    return `시간 종료까지 작업 A 유지 (${input.pivot.fixClicks}회 수정)`;
+  }
+  return `끝까지 수정 완수 (${input.pivot.fixClicks}회 · ${sec}초)`;
+}
+
 export function renderShareCardPng(
   result: AssessmentResult,
   input: AssessmentInput,
@@ -54,63 +65,59 @@ export function renderShareCardPng(
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D context unavailable');
 
-  const fontSans = '"Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif';
+  const fontSans =
+    '"Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif';
   const fontMono = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
 
-  // Background paper
   ctx.fillStyle = '#F7F4EC';
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle top accent bar
   ctx.fillStyle = result.archetype.accent;
   ctx.fillRect(0, 0, width, 16);
 
   const pad = 76;
   const innerW = width - pad * 2;
-  let y = format === 'story' ? 96 : 64;
+  let y = format === 'story' ? 92 : 60;
 
-  // Header eyebrow
   ctx.fillStyle = '#625E56';
   ctx.font = `600 24px ${fontMono}`;
-  ctx.fillText('PEDAL MODE · KRUGLANSKI (2000)', pad, y);
+  ctx.fillText('PEDAL MODE · ZERO-SURVEY BEHAVIOR TEST', pad, y);
   ctx.textAlign = 'right';
   ctx.fillText(result.archetype.code, width - pad, y);
   ctx.textAlign = 'left';
 
   y += format === 'story' ? 84 : 58;
 
-  // Title
   ctx.fillStyle = '#1A1917';
-  ctx.font = `800 ${format === 'story' ? 76 : 60}px ${fontSans}`;
+  ctx.font = `800 ${format === 'story' ? 76 : 58}px ${fontSans}`;
   ctx.fillText(result.archetype.name, pad, y);
 
   if (result.hasMismatchBadge) {
-    const badgeText = '언행불일치 주의';
+    const badgeText = '예상과 반전';
     ctx.font = `700 24px ${fontSans}`;
-    const bw = ctx.measureText(badgeText).width + 32;
+    const bw = ctx.measureText(badgeText).width + 34;
     const bx = width - pad - bw;
-    const by = y - 42;
+    const by = y - 44;
     drawRoundedRect(ctx, bx, by, bw, 46, 23);
     ctx.fillStyle = '#C98A1C';
     ctx.fill();
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillText(badgeText, bx + 16, by + 31);
+    ctx.fillText(badgeText, bx + 17, by + 31);
   }
 
-  y += format === 'story' ? 50 : 38;
+  y += format === 'story' ? 48 : 36;
   ctx.fillStyle = '#534F47';
-  ctx.font = `500 ${format === 'story' ? 32 : 26}px ${fontSans}`;
+  ctx.font = `500 ${format === 'story' ? 31 : 25}px ${fontSans}`;
   const subLines = wrapLines(ctx, result.archetype.subtitle, innerW, 2);
   for (const line of subLines) {
     ctx.fillText(line, pad, y);
-    y += format === 'story' ? 42 : 34;
+    y += format === 'story' ? 40 : 32;
   }
 
-  y += format === 'story' ? 26 : 14;
+  y += format === 'story' ? 20 : 12;
 
   if (format === 'story') {
-    // 2D Quadrant Panel (Story)
-    const boxH = 540;
+    const boxH = 490;
     drawRoundedRect(ctx, pad, y, innerW, boxH, 28);
     ctx.fillStyle = '#FDFBF6';
     ctx.fill();
@@ -118,12 +125,11 @@ export function renderShareCardPng(
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    const gx = pad + 90;
-    const gy = y + 70;
-    const gw = innerW - 180;
-    const gh = boxH - 140;
+    const gx = pad + 88;
+    const gy = y + 66;
+    const gw = innerW - 176;
+    const gh = boxH - 134;
 
-    // Crosshairs
     ctx.strokeStyle = '#D5CEBE';
     ctx.lineWidth = 2;
     ctx.setLineDash([8, 8]);
@@ -138,13 +144,12 @@ export function renderShareCardPng(
     ctx.strokeStyle = '#CFC7B4';
     ctx.strokeRect(gx, gy, gw, gh);
 
-    // Axis labels & dot legend
     ctx.fillStyle = '#D94E28';
     ctx.font = `700 22px ${fontSans}`;
-    ctx.fillText('↑ 추진 (Locomotion)', gx, gy - 20);
+    ctx.fillText('↑ 추진 (Locomotion)', gx, gy - 18);
     ctx.fillStyle = '#625E56';
     ctx.font = `600 20px ${fontSans}`;
-    ctx.fillText('○ 말(선택)   ○ 손(행동)   ● 최종', gx, gy + gh + 36);
+    ctx.fillText('○ 내 예상   ● 실제 손동작', gx, gy + gh + 36);
     ctx.fillStyle = '#26547C';
     ctx.font = `700 22px ${fontSans}`;
     ctx.textAlign = 'right';
@@ -153,39 +158,26 @@ export function renderShareCardPng(
 
     const px = gx + (result.aFinal / 100) * gw;
     const py = gy + gh - (result.lFinal / 100) * gh;
-    const cx = gx + (result.aChoice / 100) * gw;
-    const cy = gy + gh - (result.lChoice / 100) * gh;
-    const bx = gx + (result.aBeh / 100) * gw;
-    const by = gy + gh - (result.lBeh / 100) * gh;
+    const ux = gx + (result.guessedA / 100) * gw;
+    const uy = gy + gh - (result.guessedL / 100) * gh;
 
     ctx.strokeStyle = '#C98A1C';
     ctx.lineWidth = 4;
     ctx.setLineDash([10, 8]);
     ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(bx, by);
+    ctx.moveTo(ux, uy);
+    ctx.lineTo(px, py);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Choice dot
     ctx.beginPath();
-    ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+    ctx.arc(ux, uy, 12, 0, Math.PI * 2);
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
     ctx.strokeStyle = '#26547C';
     ctx.lineWidth = 4;
     ctx.stroke();
 
-    // Behavior dot
-    ctx.beginPath();
-    ctx.arc(bx, by, 12, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fill();
-    ctx.strokeStyle = '#C98A1C';
-    ctx.lineWidth = 4;
-    ctx.stroke();
-
-    // Final point
     ctx.beginPath();
     ctx.arc(px, py, 30, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(217, 78, 40, 0.2)';
@@ -198,7 +190,7 @@ export function renderShareCardPng(
     ctx.lineWidth = 4;
     ctx.stroke();
 
-    y += boxH + 44;
+    y += boxH + 34;
   }
 
   // Stats Row
@@ -209,7 +201,7 @@ export function renderShareCardPng(
   ];
 
   const cardW = (innerW - 36) / 3;
-  const statH = format === 'story' ? 168 : 148;
+  const statH = format === 'story' ? 156 : 136;
   stats.forEach((st, idx) => {
     const sx = pad + idx * (cardW + 18);
     drawRoundedRect(ctx, sx, y, cardW, statH, 20);
@@ -220,58 +212,59 @@ export function renderShareCardPng(
     ctx.stroke();
 
     ctx.fillStyle = '#625E56';
-    ctx.font = `600 22px ${fontSans}`;
-    ctx.fillText(st.label, sx + 24, y + 44);
+    ctx.font = `600 21px ${fontSans}`;
+    ctx.fillText(st.label, sx + 22, y + 40);
 
     ctx.fillStyle = st.color;
-    ctx.font = `800 58px ${fontMono}`;
-    ctx.fillText(`${st.value}`, sx + 24, y + 118);
+    ctx.font = `800 54px ${fontMono}`;
+    ctx.fillText(`${st.value}`, sx + 22, y + 108);
 
-    // Bar
     ctx.fillStyle = '#EBE5D8';
-    drawRoundedRect(ctx, sx + 24, y + statH - 28, cardW - 48, 10, 5);
+    drawRoundedRect(ctx, sx + 22, y + statH - 26, cardW - 44, 10, 5);
     ctx.fill();
     ctx.fillStyle = st.color;
     drawRoundedRect(
       ctx,
-      sx + 24,
-      y + statH - 28,
-      Math.max(12, ((cardW - 48) * st.value) / 100),
+      sx + 22,
+      y + statH - 26,
+      Math.max(12, ((cardW - 44) * st.value) / 100),
       10,
       5
     );
     ctx.fill();
   });
 
-  y += statH + (format === 'story' ? 42 : 28);
+  y += statH + (format === 'story' ? 34 : 24);
 
-  // Receipt Box
-  const receiptH = format === 'story' ? 280 : 216;
+  // 5-line Receipt Box
+  const receiptH = format === 'story' ? 374 : 292;
   drawRoundedRect(ctx, pad, y, innerW, receiptH, 22);
   ctx.fillStyle = '#1E1D1B';
   ctx.fill();
 
   ctx.fillStyle = '#B8B1A3';
-  ctx.font = `700 22px ${fontMono}`;
-  ctx.fillText('BEHAVIOR EVIDENCE RECEIPT // 행동 증거 영수증', pad + 34, y + 48);
+  ctx.font = `700 21px ${fontMono}`;
+  ctx.fillText('BEHAVIOR EVIDENCE RECEIPT // 5대 손동작 영수증', pad + 32, y + 46);
 
   const lines = [
-    `01. 블라인드 카드 열람  :  ${input.expA.openedCount} / 12장 (${input.expA.pickedScore}점 확정)`,
-    `02. 품질 홀드 출하점    :  ${input.expB.quality.toFixed(1)}% (${(input.expB.holdMs / 1000).toFixed(1)}초${input.expB.timedOut ? ' · 시간초과' : ''})`,
-    `03. 지나간 선택 확인    :  ${input.expC.peeked ? '결국 확인함 (반사실적 탐색)' : '안 보고 바로 전환'}`,
+    `01. 설명서 확인   : ${input.manual.pagesRead} / 3장 (${(input.manual.elapsedMs / 1000).toFixed(1)}초)`,
+    `02. 카드 열람     : ${input.expA.openedCount} / 12장 (${input.expA.pickedScore}점 확정)`,
+    `03. 품질 출하점   : ${input.expB.quality.toFixed(1)}% (${(input.expB.holdMs / 1000).toFixed(1)}초${input.expB.timedOut ? ' · 종료' : ''})`,
+    `04. 효율 급락     : ${formatPivotSummary(input)}`,
+    `05. 지나간 선택   : ${input.expC.peeked ? '결국 열어봄 (미련 탐색)' : '안 보고 바로 전환'}`,
   ];
   ctx.fillStyle = '#F7F4EC';
-  ctx.font = `500 ${format === 'story' ? 28 : 24}px ${fontMono}`;
-  let ry = y + (format === 'story' ? 110 : 96);
+  ctx.font = `500 ${format === 'story' ? 26 : 22}px ${fontMono}`;
+  let ry = y + (format === 'story' ? 104 : 88);
   for (const l of lines) {
-    ctx.fillText(l, pad + 34, ry);
-    ry += format === 'story' ? 56 : 44;
+    ctx.fillText(l, pad + 32, ry);
+    ry += format === 'story' ? 54 : 42;
   }
 
-  y += receiptH + (format === 'story' ? 42 : 28);
+  y += receiptH + (format === 'story' ? 32 : 22);
 
   // Prescription Box
-  const rxH = format === 'story' ? 260 : 186;
+  const rxH = format === 'story' ? 246 : 168;
   drawRoundedRect(ctx, pad, y, innerW, rxH, 22);
   ctx.fillStyle = '#FDFBF6';
   ctx.fill();
@@ -280,25 +273,24 @@ export function renderShareCardPng(
   ctx.stroke();
 
   ctx.fillStyle = result.archetype.accent;
-  ctx.font = `700 24px ${fontSans}`;
-  ctx.fillText('논문 기반 한 줄 처방', pad + 34, y + 48);
+  ctx.font = `700 23px ${fontSans}`;
+  ctx.fillText('논문 기반 한 줄 처방', pad + 32, y + 44);
 
   ctx.fillStyle = '#1A1917';
-  ctx.font = `500 ${format === 'story' ? 30 : 25}px ${fontSans}`;
-  const rxLines = wrapLines(ctx, result.archetype.prescription, innerW - 68, 4);
-  let pyText = y + 96;
+  ctx.font = `500 ${format === 'story' ? 28 : 23}px ${fontSans}`;
+  const rxLines = wrapLines(ctx, result.archetype.prescription, innerW - 64, 4);
+  let pyText = y + 90;
   for (const rl of rxLines) {
-    ctx.fillText(rl, pad + 34, pyText);
-    pyText += format === 'story' ? 42 : 34;
+    ctx.fillText(rl, pad + 32, pyText);
+    pyText += format === 'story' ? 39 : 31;
   }
 
-  // Footer
   ctx.fillStyle = '#7A756B';
-  ctx.font = `500 22px ${fontSans}`;
+  ctx.font = `500 21px ${fontSans}`;
   ctx.fillText(
-    '엑셀과 브레이크 · Kruglanski(2000) · Pierro(2008, 2011) 이론 기반 2분 체험판',
+    '엑셀과 브레이크 · Kruglanski(2000) · Pierro(2008, 2011) 무설문 행동 체험',
     pad,
-    height - 44
+    height - 38
   );
 
   return canvas.toDataURL('image/png');

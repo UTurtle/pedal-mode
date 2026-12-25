@@ -1,18 +1,18 @@
-# 엑셀과 브레이크 (Pedal Mode)
+# 엑셀과 브레이크 (Pedal Mode · 무설문 행동 실측판)
 
-Kruglanski et al. (2000) 조절 모드 이론(Locomotion × Assessment) 및 Pierro et al. (2008, 2011) 후속 연구를 바탕으로 만든 15장 슬라이드형 2분 인터랙티브 웹 테스트입니다.
+Kruglanski et al. (2000) 조절 모드 이론(Locomotion × Assessment) 및 Pierro et al. (2008, 2011) 후속 연구를 바탕으로 만든 **설문 0문항 · 10장 슬라이드(약 90초)** 인터랙티브 웹 테스트입니다.
 
+- **라이브 링크**: https://uturtle.github.io/pedal-mode/
 - **100% 브라우저 로컬 실행**: 로그인, 외부 API, 서버 데이터 수집 없음
-- **구성**: 시나리오 선택 8장 + 행동 실험 3장(블라인드 카드 탐색 · 수확체감 품질 홀드 · 지나간 선택 확인) + 원리 해설 2장 + 2D 좌표·행동 증거 영수증 결과 카드(9:16 / 1:1 PNG 저장)
-- **학술 참고**:
-  - Kruglanski et al. (2000), *Journal of Personality and Social Psychology*, 79(5), 793–815.
-  - Pierro et al. (2008), *Journal of Experimental Social Psychology*, 44(2), 321–329.
-  - Pierro et al. (2011), *Journal of Personality and Social Psychology*, 101(6), 1317–1331.
-- *본 테스트는 RMQ 이론 구조를 2분 체험용으로 각색한 버전이며 의학적·임상적 진단을 대체하지 않습니다.*
-
-## 로컬 실행
-```bash
-npm install
-npm test
-npm run dev
-```
+- **구성**:
+  1. 오프닝
+  2. 설명서 vs 바로 시작 (출발 전 준비)
+  3. 12장 블라인드 카드 탐색 (대안 탐색 폭 × 속도)
+  4. 12초 수확체감 품질 게이지 홀드 (완벽 기준 × 출하 결단)
+  5. 효율 급락 작업: 버리기 vs 살리기 (전환 × 집착)
+  6. 지나간 선택 몰래 보기 (Pierro et al., 2008 반사실적 후회)
+  7. 1D → 2D 원리 해설 (Kruglanski et al., 2000)
+  8. 내가 생각하는 내 위치 1초 찍기
+  9. 내 예상 vs 실제 손동작 좌표 반전 비교
+  10. 최종 유형 카드 + 5대 손동작 영수증 + 9:16 / 1:1 PNG 저장
+- *본 테스트는 RMQ 이론 구조를 90초 행동 체험으로 각색한 버전이며 의학적·임상적 진단을 대체하지 않습니다.*
