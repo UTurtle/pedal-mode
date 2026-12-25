@@ -44,12 +44,12 @@ function drawRoundedRect(
 export function formatPivotSummary(input: AssessmentInput): string {
   const sec = (input.pivot.elapsedMs / 1000).toFixed(1);
   if (input.pivot.switched) {
-    return `${sec}초 만에 작업 B로 전환 (${input.pivot.fixClicks}회 시도)`;
+    return `${sec}초 만에 집라인 전환 (${input.pivot.fixClicks}회 수리)`;
   }
   if (input.pivot.timedOut) {
-    return `시간 종료까지 작업 A 유지 (${input.pivot.fixClicks}회 수정)`;
+    return `시간 종료까지 기계 붙잡음 (${input.pivot.fixClicks}회 수리)`;
   }
-  return `끝까지 수정 완수 (${input.pivot.fixClicks}회 · ${sec}초)`;
+  return `끝까지 수리 완수 (${input.pivot.fixClicks}회 · ${sec}초)`;
 }
 
 export function renderShareCardPng(
@@ -247,11 +247,11 @@ export function renderShareCardPng(
   ctx.fillText('BEHAVIOR EVIDENCE RECEIPT // 5대 손동작 영수증', pad + 32, y + 46);
 
   const lines = [
-    `01. 설명서 확인   : ${input.manual.pagesRead} / 3장 (${(input.manual.elapsedMs / 1000).toFixed(1)}초)`,
-    `02. 카드 열람     : ${input.expA.openedCount} / 12장 (${input.expA.pickedScore}점 확정)`,
-    `03. 품질 출하점   : ${input.expB.quality.toFixed(1)}% (${(input.expB.holdMs / 1000).toFixed(1)}초${input.expB.timedOut ? ' · 종료' : ''})`,
-    `04. 효율 급락     : ${formatPivotSummary(input)}`,
-    `05. 지나간 선택   : ${input.expC.peeked ? '결국 열어봄 (미련 탐색)' : '안 보고 바로 전환'}`,
+    `01. 로켓 발사 점검 : ${input.manual.pagesRead} / 3개 (${(input.manual.elapsedMs / 1000).toFixed(1)}초)`,
+    `02. 보물 상자 열람 : ${input.expA.openedCount} / 12개 (${input.expA.pickedScore}점 확정)`,
+    `03. 고양이 조각상  : ${input.expB.quality.toFixed(1)}% (${(input.expB.holdMs / 1000).toFixed(1)}초${input.expB.timedOut ? ' · 종료' : ''})`,
+    `04. 톱니 기계 대응 : ${formatPivotSummary(input)}`,
+    `05. 잠긴 비밀 금고 : ${input.expC.peeked ? '결국 열어봄 (미련 탐색)' : '안 보고 출구 직행'}`,
   ];
   ctx.fillStyle = '#F7F4EC';
   ctx.font = `500 ${format === 'story' ? 26 : 22}px ${fontMono}`;

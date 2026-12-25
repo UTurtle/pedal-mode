@@ -3,6 +3,7 @@ import { ACADEMIC_REFERENCES } from '../data/slides';
 import { AssessmentInput, AssessmentResult } from '../engine/scoring';
 import { formatPivotSummary, renderShareCardPng } from '../utils/exportCard';
 import { sound } from '../utils/sound';
+import { ArchetypePortrait } from './Characters';
 
 type ResultCardProps = {
   result: AssessmentResult;
@@ -60,8 +61,13 @@ export const ResultCard: React.FC<ResultCardProps> = ({ result, input, onRestart
               <span className="mismatch-pill">예상과 반전 · 간극 {result.gapScore}점</span>
             )}
           </div>
-          <h2 className="result-title">{result.archetype.name}</h2>
-          <p className="result-subtitle">{result.archetype.subtitle}</p>
+          <div className="result-hero-row">
+            <div>
+              <h2 className="result-title">{result.archetype.name}</h2>
+              <p className="result-subtitle">{result.archetype.subtitle}</p>
+            </div>
+            <ArchetypePortrait id={result.archetype.id} />
+          </div>
         </div>
 
         <div className="result-visual-grid">
@@ -152,35 +158,35 @@ export const ResultCard: React.FC<ResultCardProps> = ({ result, input, onRestart
         </div>
 
         <div className="receipt-box">
-          <div className="receipt-title">BEHAVIOR EVIDENCE RECEIPT · 5대 손동작 영수증</div>
+          <div className="receipt-title">BEHAVIOR EVIDENCE RECEIPT · 5대 퍼즐 행동 영수증</div>
           <ul className="receipt-list">
             <li>
-              <span>01. 규칙 설명서 확인</span>
+              <span>01. 로켓 발사 전 점검</span>
               <strong>
-                {input.manual.pagesRead} / 3장 ({(input.manual.elapsedMs / 1000).toFixed(1)}초)
+                {input.manual.pagesRead} / 3개 ({(input.manual.elapsedMs / 1000).toFixed(1)}초)
               </strong>
             </li>
             <li>
-              <span>02. 블라인드 카드 열람</span>
+              <span>02. 보물 상자 열람</span>
               <strong>
-                {input.expA.openedCount} / 12장 ({input.expA.pickedScore}점 확정 ·{' '}
+                {input.expA.openedCount} / 12개 ({input.expA.pickedScore}점 확정 ·{' '}
                 {(input.expA.elapsedMs / 1000).toFixed(1)}초)
               </strong>
             </li>
             <li>
-              <span>03. 품질 홀드 출하점</span>
+              <span>03. 고양이 조각상 출하</span>
               <strong>
                 {input.expB.quality.toFixed(1)}% ({(input.expB.holdMs / 1000).toFixed(1)}초
                 {input.expB.timedOut ? ' · 시간종료' : ''})
               </strong>
             </li>
             <li>
-              <span>04. 효율 급락 작업 대응</span>
+              <span>04. 고장 난 톱니 기계</span>
               <strong>{formatPivotSummary(input)}</strong>
             </li>
             <li>
-              <span>05. 지나간 선택 확인</span>
-              <strong>{input.expC.peeked ? '결국 열어봄 (미련 탐색)' : '안 보고 바로 전환'}</strong>
+              <span>05. 잠긴 비밀 금고</span>
+              <strong>{input.expC.peeked ? '결국 열어봄 (미련 탐색)' : '안 보고 바로 출구'}</strong>
             </li>
           </ul>
         </div>
